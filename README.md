@@ -20,6 +20,8 @@ any language or stack is added.
   the version is optional and derived from the commits when empty, with a dry run.
 - **GitHub:** dependabot for the actions and the hooks, CODEOWNERS, a pull request template, and
   issue templates with blank issues off and a link to the security policy.
+- **Review:** `.coderabbit.yaml`, the CodeRabbit settings: what not to review, and the linters left
+  to the commit hooks.
 - **Docs:** [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
   and an `adversarial-review` skill in `.agents/skills/` (symlinked as `.claude/skills`).
 - **License headers:** `scripts/check-license-headers.sh`, off until the repository has a license
