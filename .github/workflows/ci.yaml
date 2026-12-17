@@ -36,12 +36,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # The id gives the resolved Python version, which is part of the cache key.
+      # An exact release, the one pre-commit-warmup.yaml names: the version is part of the cache key.
       - name: Set up Python
         id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.x"
+          python-version: "3.15.3"
 
       - name: Install pre-commit
         run: pip install --no-cache-dir pre-commit==4.6.2
@@ -90,6 +90,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   pre-commit-hooks:
@@ -113,6 +114,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   markdownlint:
@@ -136,6 +138,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   shellcheck:
@@ -159,6 +162,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   yamllint:
@@ -182,6 +186,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   conventional-commits:
@@ -207,6 +212,7 @@ jobs:
         with:
           from-ref: ${{ github.event.pull_request.base.sha }}
           to-ref: ${{ github.event.pull_request.head.sha }}
+          python-version: "3.15.3"
 
   # The single required check: green only when every gating job succeeded. conventional-commits
   # only runs on pull requests, so it may be skipped on a push or a dispatch. A repository that adds
