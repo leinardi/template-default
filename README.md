@@ -24,8 +24,9 @@ any language or stack is added.
   to the commit hooks, and auto approval.
 - **Docs:** [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
   and an `adversarial-review` skill in `.agents/skills/` (symlinked as `.claude/skills`).
-- **License headers:** `scripts/check-license-headers.sh`, off until the repository has a license
-  (see [AGENTS.md](AGENTS.md#license-headers)).
+- **License headers:** `.license-headers.conf`, the configuration of make-common's
+  `check-license-headers` hook, off until the repository has a license (see
+  [AGENTS.md](AGENTS.md#license-headers)).
 
 Every action and reusable workflow is pinned by commit SHA, with the version in a comment;
 dependabot keeps them current.
@@ -37,7 +38,7 @@ dependabot keeps them current.
 2. Rewrite this README and the "What this is" and "Layout" sections of `AGENTS.md` for the project.
 3. Add a `LICENSE`. The template has none on purpose: the repositories do not all use the same one.
    Then enable the license-header check, as [AGENTS.md](AGENTS.md#license-headers) describes, or
-   delete `scripts/check-license-headers.sh` and its mentions in the docs.
+   delete `.license-headers.conf` and its mentions in the docs.
 4. Add the stack, following the repository closest to it (e.g. swarm-scheduler-exporter for Go,
    adversarial-review-loop for Python):
     - its pre-commit hooks, the toolchains they need in `pre-commit-all`, and the matching reviewdog

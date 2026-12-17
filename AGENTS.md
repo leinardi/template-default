@@ -33,7 +33,7 @@ Makefile.
 | `.github/workflows/ci.yaml` | `pre-commit-all`, `conventional-commits` and the `ci-result` aggregator; the reviewdog jobs on pull requests |
 | `.github/workflows/release.yaml` | the **Release** workflow, on gh-reusable-workflows' `simple-tag-and-release` |
 | `.github/workflows/pre-commit-warmup.yaml` | refreshes the pre-commit cache on `main` (hook config change, weekly) and prunes the older entries; the only writer of that cache ([GitHub conventions](#github-conventions)) |
-| `scripts/check-license-headers.sh` | the license-header check, off until the repository has a license ([License headers](#license-headers)) |
+| `.license-headers.conf` | which files carry which license header, off until the repository has a license ([License headers](#license-headers)) |
 | `.agents/skills/` | project skills; `.claude/skills` is a symlink to it |
 
 ### Generated or vendored: never hand-edit
@@ -70,7 +70,7 @@ Shared by every `leinardi/*` repository; a repository created from this template
   caches and the default branch cannot restore a pull request's. The pre-commit cache is saved
   only by `pre-commit-warmup.yaml`; CI restores it with `actions/cache/restore` under the same key,
   `pre-commit|<OS>|<resolved Python version>|<hash of .pre-commit-config.yaml>`, so CI sets up the
-  warm-up's `python_version` and installs its pre-commit version. A language cache (Rust, Go,
+  warm-up's exact `python_version` and installs its pre-commit version. A language cache (Rust, Go,
   Node, buildx) saves on the default branch only; a release writes under its own prefix or scope.
 - **pre-commit** is pinned to the same version in CI, the warm-up and the
   `gha-pre-commit-reviewdog-actions` jobs (their `pre-commit-version` input).
@@ -90,38 +90,33 @@ Shared by every `leinardi/*` repository; a repository created from this template
 
 ## License headers
 
-The template has no `LICENSE`, so nothing checks headers here. `scripts/check-license-headers.sh`
-is ready for the repository that picks one; until it is configured it refuses to run. To enable it:
+The template has no `LICENSE`, so nothing checks headers here. `.license-headers.conf` is ready for
+the repository that picks one: it configures the `check-license-headers` pre-commit hook of
+[make-common](https://github.com/leinardi/make-common), whose README documents every keyword. The
+hook refuses the file while it names no license. To enable it:
 
-1. Add the `LICENSE`, and fill in the configuration block at the top of the script:
-   `PROJECT_NAME`, `COPYRIGHT_HOLDER`, `LICENSE_NAME` and `REQUIRED_LINES` (presets for MIT,
-   Apache-2.0 and GPL-3.0-or-later are in its comments). Trim `GOVERNED_EXTENSIONS` and
-   `GOVERNED_NAMES` to the stack if needed, and exempt generated and vendored files in
-   `EXEMPT_PREFIXES` or `EXEMPT_PATHS`, each for a reason.
-2. Add the header to every file the script lists, the script itself included (after the shebang),
-   with the year the file was first committed:
+1. Add the `LICENSE`, and uncomment the block of that license in `.license-headers.conf` (MIT; its
+   comments hold the lines to ask for under Apache-2.0 and GPL-3.0-or-later). Add a `govern` line
+   for each kind of code file in the stack, and exempt generated and vendored files with `exempt`
+   lines above the block, each for a reason.
+2. Wire the hook into `.pre-commit-config.yaml`, at the latest make-common release:
+
+   ```yaml
+   - repo: https://github.com/leinardi/make-common
+     rev: v1.21.0
+     hooks:
+       - id: check-license-headers
+   ```
+
+3. Run `pre-commit run check-license-headers --all-files`, and add the header to every file it lists
+   (after the shebang), with the year the file was first committed:
    `git log --diff-filter=A --follow --format=%ad --date=format:%Y -- <file> | tail -1`. An
    IntelliJ copyright profile in `.idea/copyright/` (which `.gitignore` tracks) keeps new files
    right.
-3. Wire the hook into the `local` repo of `.pre-commit-config.yaml`. It reads the whole tree, so it
-   always runs; `stages` pins it to one stage, because `always_run` makes a hook eligible at every
-   installed stage, and `commit-msg` is one of them:
-
-   ```yaml
-   - id: check-license-headers
-     name: license headers
-     entry: scripts/check-license-headers.sh
-     language: system
-     pass_filenames: false
-     always_run: true
-     stages: [pre-commit]
-   ```
-
 4. Rewrite this section to say what the check enforces, and its validation matrix row to run it.
 
-Governed by default: code (shell, Python, Go, TypeScript, JavaScript, Vue, Rust, Ruby, Terraform,
-Lua, Dockerfiles, the Makefile and the repo-local `.mk` fragments). Never YAML, JSON or Markdown.
-The make-common files are exempt: they carry make-common's own header.
+Governed by the block as it ships: shell scripts, the Makefile and the repo-local `.mk` fragments.
+Never YAML, JSON or Markdown. The make-common files are skipped: they carry make-common's own header.
 
 ## Markdown
 
@@ -171,7 +166,7 @@ Run before considering an edit done. `make check` applies to every row.
 | `.pre-commit-config.yaml` | `make check`; a hook that needs a system tool also gets it in `ci.yaml`'s `pre-commit-all` |
 | `Makefile`, the `.mk/*.mk` files in `MK_LOCAL_FILES` | `make check` (checkmake), `make help` |
 | `scripts/bootstrap-mk-common.sh`, the make-common `.mk` files | never by hand: port the change to make-common, then `make mk-common-update` and `make help` |
-| `scripts/check-license-headers.sh` | `make check` (shellcheck); once configured, run it, and see a file without the header fail it |
+| `.license-headers.conf` | once it names a license, `pre-commit run check-license-headers --all-files`, and see a file without the header fail it |
 | `**/*.md`, `.agents/skills/**` | `make check` (markdownlint); prose wrapped at 100 columns |
 
 ## Project skills

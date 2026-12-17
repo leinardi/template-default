@@ -52,7 +52,7 @@ stated intent (`git log --oneline` for the range): the change is checked against
   instead of `&&`, a pipeline without `pipefail`, `|| true` that hides a real error).
 - New targets live in a local `.mk/*.mk` listed in `MK_LOCAL_FILES`, never in the Makefile; a
   fetched `.mk` file edited by hand is lost on the next `make mk-common-update`.
-- A change to `scripts/check-license-headers.sh` must still fail on a file without the header.
+- A `.license-headers.conf` that names a license must still fail on a file without the header.
 
 ### Commits and releases
 
