@@ -11,7 +11,7 @@ any language or stack is added.
   on `commit-msg` with `--force-scope`.
 - **CI:** a `pre-commit-all` job that runs every hook on every file, a `conventional-commits` job
   that checks every commit of a pull request, and a `ci-result` job that aggregates them into the
-  one required check, on pull requests and on pushes to `main`. The reviewdog jobs from
+  one required check of CI, on pull requests and on pushes to `main`. The reviewdog jobs from
   [gha-pre-commit-reviewdog-actions](https://github.com/leinardi/gha-pre-commit-reviewdog-actions)
   comment on pull requests. The pre-commit cache warm-up runs on `main` when the hook config
   changes and weekly, and prunes the older cache entries.
@@ -20,8 +20,9 @@ any language or stack is added.
   the version is optional and derived from the commits when empty, with a dry run.
 - **GitHub:** dependabot for the actions and the hooks, CODEOWNERS, a pull request template, and
   issue templates with blank issues off and a link to the security policy.
-- **Review:** `.coderabbit.yaml`, the CodeRabbit settings: what not to review, the linters left
-  to the commit hooks, and auto approval.
+- **Review:** every pull request is reviewed by
+  [ai-code-review](https://github.com/leinardi/ai-code-review), with its settings in
+  `.ai-code-review.yaml` (see [AGENTS.md](AGENTS.md#pull-request-reviews)).
 - **Docs:** [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
   and an `adversarial-review` skill in `.agents/skills/` (symlinked as `.claude/skills`).
 - **License headers:** `.license-headers.conf`, the configuration of make-common's
@@ -29,7 +30,8 @@ any language or stack is added.
   [AGENTS.md](AGENTS.md#license-headers)).
 
 Every action and reusable workflow is pinned by commit SHA, with the version in a comment;
-dependabot keeps them current.
+dependabot keeps them current. The one exception is `leinardi/ai-code-review`, at `@v1` in
+`ai-review.yaml`.
 
 ## After creating a repository from this template
 
@@ -57,3 +59,14 @@ dependabot keeps them current.
 7. Run `make pre-commit-install`, then `make check`.
 8. Add the repository to gh-leinardi-iac, with `ci-result` as its required check, and enable
    private vulnerability reporting, which `SECURITY.md` points to.
+9. Set up the AI review, for a public repository:
+    - give the App `leinardi-ai-review-public` access to it, and set the variable
+      `REVIEW_APP_CLIENT_ID` and the secrets `REVIEW_APP_PRIVATE_KEY` and
+      `CLAUDE_CODE_OAUTH_TOKEN`;
+    - adapt `.ai-code-review.yaml`: `exclude`, `related` and the make-common `paths`;
+    - once it and `.github/workflows/ai-review.yaml` are on `main`, add the required check and the
+      `pull_request_target` policy in gh-leinardi-iac (`local.ai_review`).
+
+   A private repository gets no review, since the public App is not installed on private ones:
+   delete both files, and everything in `README.md`, `AGENTS.md`, `CONTRIBUTING.md` and the
+   `adversarial-review` skill that is about them.
